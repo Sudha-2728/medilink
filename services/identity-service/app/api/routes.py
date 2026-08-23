@@ -19,7 +19,9 @@ router = APIRouter()
 def create_user(payload: UserCreate, db: Session = Depends(get_db)):
     """Provisions a user in Keycloak + the local identity DB. Called by tenant-service
     during onboarding, or by hospital-admin self-service flows via the gateway."""
-    keycloak_id = create_keycloak_user(payload.email, payload.password, str(payload.tenant_id))
+    keycloak_id = create_keycloak_user(
+        payload.email, payload.password, str(payload.tenant_id), payload.first_name, payload.last_name
+    )
 
     set_request_tenant(db, str(payload.tenant_id))
     user = User(

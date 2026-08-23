@@ -8,6 +8,8 @@ class UserCreate(BaseModel):
     tenant_id: uuid.UUID
     email: EmailStr
     password: str = Field(min_length=8)
+    first_name: str = Field(min_length=1)
+    last_name: str = Field(min_length=1)
     user_type: str = Field(pattern="^(patient|hospital_staff|hospital_admin|platform_admin)$")
     role: str = "member"
 

@@ -32,13 +32,19 @@ def verify_password(username: str, password: str) -> dict:
     return client.token(username, password)
 
 
-def create_keycloak_user(email: str, password: str, tenant_id: str) -> str:
+def create_keycloak_user(email: str, password: str, tenant_id: str, first_name: str, last_name: str) -> str:
+    """first_name/last_name are required here because Keycloak's default user profile
+    marks them as required attributes — omitting them leaves the account stuck in an
+    incomplete state that fails password-grant login with "Account is not fully set up"."""
     admin = get_admin_client()
     user_id = admin.create_user(
         {
             "email": email,
             "username": email,
             "enabled": True,
+            "emailVerified": True,
+            "firstName": first_name,
+            "lastName": last_name,
             "credentials": [{"type": "password", "value": password, "temporary": False}],
             "attributes": {"tenant_id": [tenant_id]},
         }
