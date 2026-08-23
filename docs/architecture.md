@@ -12,7 +12,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | identity-service | A | scaffolded |
 | tenant-service | A | scaffolded |
 | consent-service | A | scaffolded |
-| audit-service | A | not started |
+| audit-service | A | scaffolded |
 | clinical-record-service | B | not started |
 | document-service | B | not started |
 | ai-orchestration-service | C | not started |

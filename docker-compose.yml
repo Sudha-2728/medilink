@@ -72,6 +72,17 @@ services:
     volumes:
       - consent-db-data:/var/lib/postgresql/data
 
+  audit-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: audit_service
+    ports:
+      - "5436:5432"
+    volumes:
+      - audit-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -108,8 +119,19 @@ services:
     ports:
       - "8003:8000"
 
+  audit-service:
+    build: ./services/audit-service
+    env_file: ./services/audit-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@audit-db:5432/audit_service
+    depends_on:
+      - audit-db
+    ports:
+      - "8004:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
   consent-db-data:
+  audit-db-data:
   minio-data:
