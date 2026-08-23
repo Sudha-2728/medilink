@@ -285,6 +285,36 @@ services:
     ports:
       - "8010:8000"
 
+  api-gateway:
+    build: ./services/api-gateway
+    env_file: ./services/api-gateway/.env.example
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      IDENTITY_SERVICE_URL: http://identity-service:8000
+      TENANT_SERVICE_URL: http://tenant-service:8000
+      CONSENT_SERVICE_URL: http://consent-service:8000
+      AUDIT_SERVICE_URL: http://audit-service:8000
+      CLINICAL_RECORD_SERVICE_URL: http://clinical-record-service:8000
+      DOCUMENT_SERVICE_URL: http://document-service:8000
+      AI_ORCHESTRATION_SERVICE_URL: http://ai-orchestration-service:8000
+      RETRIEVAL_SERVICE_URL: http://retrieval-service:8000
+      BILLING_SERVICE_URL: http://billing-service:8000
+      NOTIFICATION_SERVICE_URL: http://notification-service:8000
+    depends_on:
+      - redis
+      - identity-service
+      - tenant-service
+      - consent-service
+      - audit-service
+      - clinical-record-service
+      - document-service
+      - ai-orchestration-service
+      - retrieval-service
+      - billing-service
+      - notification-service
+    ports:
+      - "8000:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:

@@ -19,7 +19,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | retrieval-service | C | scaffolded |
 | billing-service | D | scaffolded |
 | notification-service | D | scaffolded |
-| api-gateway | D | not started |
+| api-gateway | D | scaffolded |
 | web-app | E | not started |
 
 ## Non-negotiable rules (see master prompt for full text)
