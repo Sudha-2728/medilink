@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     consent_service_url: str = "http://consent-service:8000"
     document_service_url: str = "http://document-service:8000"
     clinical_record_service_url: str = "http://clinical-record-service:8000"
+    retrieval_service_url: str = "http://retrieval-service:8000"
 
     kafka_bootstrap_servers: str = "localhost:9092"
     kafka_document_uploaded_topic: str = "document.uploaded"

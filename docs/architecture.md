@@ -16,7 +16,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | clinical-record-service | B | scaffolded |
 | document-service | B | scaffolded |
 | ai-orchestration-service | C | scaffolded |
-| retrieval-service | C | not started |
+| retrieval-service | C | scaffolded |
 | billing-service | D | not started |
 | notification-service | D | not started |
 | api-gateway | D | not started |

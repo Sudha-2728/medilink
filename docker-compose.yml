@@ -116,6 +116,17 @@ services:
     volumes:
       - ai-orchestration-db-data:/var/lib/postgresql/data
 
+  retrieval-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: retrieval_service
+    ports:
+      - "5440:5432"
+    volumes:
+      - retrieval-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -216,6 +227,20 @@ services:
     ports:
       - "8007:8000"
 
+  retrieval-service:
+    build: ./services/retrieval-service
+    env_file: ./services/retrieval-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@retrieval-db:5432/retrieval_service
+      IDENTITY_SERVICE_URL: http://identity-service:8000
+      CONSENT_SERVICE_URL: http://consent-service:8000
+    depends_on:
+      - retrieval-db
+      - identity-service
+      - consent-service
+    ports:
+      - "8008:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
@@ -224,4 +249,5 @@ volumes:
   clinical-record-db-data:
   document-db-data:
   ai-orchestration-db-data:
+  retrieval-db-data:
   minio-data:

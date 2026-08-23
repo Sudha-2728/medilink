@@ -6,8 +6,9 @@ SystemConfig — all fetched fresh from the DB on every run, so tuning any of th
 is a data change, not a code change or redeploy.
 
 continuity_analysis is a documented stub: real cross-document continuity/timeline
-reasoning belongs to retrieval-service (Phase C, not yet built) once it can see a
-patient's full history. Here it only records that the step ran.
+reasoning belongs to retrieval-service once it can see a patient's full history
+via semantic search over everything indexed so far — write_facts already feeds
+that index, this step doesn't yet query it.
 """
 
 import logging
@@ -16,7 +17,7 @@ from langgraph.graph import END, StateGraph
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.service_clients import fetch_document_bytes, write_clinical_fact
+from app.core.service_clients import fetch_document_bytes, index_fact_for_search, write_clinical_fact
 from app.models.document_type_schema import DocumentTypeSchema
 from app.models.prompt_template import PromptTemplate
 from app.models.system_config import SystemConfig
@@ -116,13 +117,17 @@ def build_pipeline(db: Session, provider: LLMProvider, default_confidence_thresh
             try:
                 created = write_clinical_fact(state["tenant_id"], endpoint, payload)
                 written.append(created["id"])
+                index_fact_for_search(
+                    state["tenant_id"], state["patient_id"], fact_type, created["id"], payload["display"]
+                )
             except Exception:
                 logger.exception("Failed to write extracted fact for document %s", state["document_id"])
         return {**state, "written_fact_ids": written}
 
     def continuity_analysis(state: PipelineState) -> PipelineState:
-        # Stub: cross-document continuity/timeline reasoning belongs to
-        # retrieval-service once it exists. Recorded here so job history shows the
+        # Stub: real cross-document continuity/timeline reasoning belongs to
+        # retrieval-service once this step queries its semantic search. Recorded
+        # here so job history shows the
         # step executed rather than being silently skipped.
         logger.info("continuity_analysis stub ran for document %s (patient %s)", state["document_id"], state["patient_id"])
         return state
