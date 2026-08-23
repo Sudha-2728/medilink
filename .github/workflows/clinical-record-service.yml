@@ -1,0 +1,24 @@
+name: clinical-record-service CI
+
+on:
+  push:
+    paths:
+      - "services/clinical-record-service/**"
+  pull_request:
+    paths:
+      - "services/clinical-record-service/**"
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/clinical-record-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest
+      - run: docker build -t clinical-record-service:${{ github.sha }} .

@@ -83,6 +83,17 @@ services:
     volumes:
       - audit-db-data:/var/lib/postgresql/data
 
+  clinical-record-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: clinical_record_service
+    ports:
+      - "5437:5432"
+    volumes:
+      - clinical-record-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -129,9 +140,24 @@ services:
     ports:
       - "8004:8000"
 
+  clinical-record-service:
+    build: ./services/clinical-record-service
+    env_file: ./services/clinical-record-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@clinical-record-db:5432/clinical_record_service
+      IDENTITY_SERVICE_URL: http://identity-service:8000
+      CONSENT_SERVICE_URL: http://consent-service:8000
+    depends_on:
+      - clinical-record-db
+      - identity-service
+      - consent-service
+    ports:
+      - "8005:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
   consent-db-data:
   audit-db-data:
+  clinical-record-db-data:
   minio-data:
