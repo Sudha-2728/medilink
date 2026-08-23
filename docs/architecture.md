@@ -20,7 +20,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | billing-service | D | scaffolded |
 | notification-service | D | scaffolded |
 | api-gateway | D | scaffolded |
-| web-app | E | not started |
+| web-app | E | scaffolded |
 
 ## Non-negotiable rules (see master prompt for full text)
 

@@ -11,6 +11,16 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379/0"
 
+    # web-app's origin(s) — comma-separated. The browser enforces CORS on
+    # requests to this gateway, so it must be explicit, not "*", since
+    # allow_credentials=True (needed for the Authorization header) forbids a
+    # wildcard origin under the CORS spec.
+    cors_allowed_origins_raw: str = "http://localhost:3000"
+
+    @property
+    def cors_allowed_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_allowed_origins_raw.split(",") if origin.strip()]
+
     # Every downstream service URL is config, never hardcoded in proxy code
     # (section 7c) — this is the one place the gateway's routing table lives.
     identity_service_url: str = "http://identity-service:8000"
