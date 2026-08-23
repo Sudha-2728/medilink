@@ -57,6 +57,10 @@ class ProvenanceCreate(BaseModel):
     source: str = Field(pattern="^(ai-extracted|clinician-verified)$")
     confidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
     extracted_by_model: str | None = None
+    # Only used (and required) when the caller is ai-orchestration-service's
+    # pipeline via a service token, which carries no tenant_id claim of its own.
+    # A staff user's tenant always comes from their own JWT and ignores this field.
+    tenant_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _enforce_provenance_rules(self):

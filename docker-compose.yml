@@ -105,6 +105,17 @@ services:
     volumes:
       - document-db-data:/var/lib/postgresql/data
 
+  ai-orchestration-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_orchestration_service
+    ports:
+      - "5439:5432"
+    volumes:
+      - ai-orchestration-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -183,6 +194,28 @@ services:
     ports:
       - "8006:8000"
 
+  ai-orchestration-service:
+    build: ./services/ai-orchestration-service
+    env_file: ./services/ai-orchestration-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@ai-orchestration-db:5432/ai_orchestration_service
+      IDENTITY_SERVICE_URL: http://identity-service:8000
+      TENANT_SERVICE_URL: http://tenant-service:8000
+      CONSENT_SERVICE_URL: http://consent-service:8000
+      DOCUMENT_SERVICE_URL: http://document-service:8000
+      CLINICAL_RECORD_SERVICE_URL: http://clinical-record-service:8000
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    depends_on:
+      - ai-orchestration-db
+      - identity-service
+      - tenant-service
+      - consent-service
+      - document-service
+      - clinical-record-service
+      - redpanda
+    ports:
+      - "8007:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
@@ -190,4 +223,5 @@ volumes:
   audit-db-data:
   clinical-record-db-data:
   document-db-data:
+  ai-orchestration-db-data:
   minio-data:

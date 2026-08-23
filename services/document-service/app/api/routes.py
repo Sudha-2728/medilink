@@ -11,7 +11,7 @@ from app.core.config import settings
 from app.core.consent_gate import require_consent
 from app.core.db import get_db, set_request_tenant
 from app.core.events import publish_document_uploaded
-from app.core.security import get_current_claims, require_role
+from app.core.security import get_any_claims, get_current_claims, require_role
 from app.core.storage import build_storage_key, download_bytes, upload_bytes
 from app.models.document import Document, DocumentVersion
 
@@ -172,10 +172,20 @@ def download_document(
     document_id: uuid.UUID,
     purpose: str = Query(...),
     version: int | None = Query(default=None),
+    tenant_id_param: uuid.UUID | None = Query(default=None, alias="tenant_id"),
     db: Session = Depends(get_db),
-    claims: dict = Depends(get_current_claims),
+    claims: dict = Depends(get_any_claims),
 ):
-    tenant_id = claims["tenant_id"]
+    """Accepts either a user token (tenant_id from claims) or a service token
+    (ai-orchestration-service fetching bytes to run extraction — tenant_id must be
+    passed explicitly since a service token carries none). Either way, the same
+    consent gate below still runs before any bytes are returned."""
+    if claims.get("token_kind") == "service":
+        if tenant_id_param is None:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "tenant_id is required for service-token requests")
+        tenant_id = str(tenant_id_param)
+    else:
+        tenant_id = claims["tenant_id"]
     set_request_tenant(db, tenant_id)
     document = db.get(Document, document_id)
     if document is None:

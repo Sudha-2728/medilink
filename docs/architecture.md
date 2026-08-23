@@ -15,7 +15,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | audit-service | A | scaffolded |
 | clinical-record-service | B | scaffolded |
 | document-service | B | scaffolded |
-| ai-orchestration-service | C | not started |
+| ai-orchestration-service | C | scaffolded |
 | retrieval-service | C | not started |
 | billing-service | D | not started |
 | notification-service | D | not started |

@@ -38,6 +38,22 @@ def get_service_claims(token: str = Depends(get_bearer_token)) -> dict:
     return claims
 
 
+def get_any_claims(token: str = Depends(get_bearer_token)) -> dict:
+    """Document reads are called both by hospital-staff users (browsing a chart)
+    and by backend services (ai-orchestration-service fetching bytes to run
+    extraction) — accept either, same pattern as consent-service's check endpoint.
+    A service-token caller has no tenant_id claim, so it must pass tenant_id
+    explicitly as a query param on the request; a user-token caller's tenant_id
+    always comes from their own claims and cannot be overridden by the caller."""
+    claims = _decode(token)
+    kind = claims.get("token_kind")
+    if kind == "service" and claims.get("aud") != "document-service":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Token not scoped to this service")
+    if kind not in ("service", "user"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Invalid token kind")
+    return claims
+
+
 def require_role(*allowed_roles: str):
     def _check(claims: dict = Depends(get_current_claims)) -> dict:
         if claims.get("role") not in allowed_roles:

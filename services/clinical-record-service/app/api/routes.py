@@ -19,7 +19,7 @@ from app.api.schemas import (
 )
 from app.core.consent_gate import require_consent
 from app.core.db import get_db, set_request_tenant
-from app.core.security import get_current_claims, require_role
+from app.core.security import get_current_claims, get_staff_or_pipeline_claims, require_role
 from app.models.condition import Condition
 from app.models.encounter import Encounter
 from app.models.medication import MedicationStatement
@@ -29,6 +29,14 @@ from app.models.patient import Patient
 router = APIRouter()
 
 _STAFF_ROLES = ("hospital_staff", "hospital_admin", "platform_admin")
+
+
+def _resolve_writer_tenant(claims: dict, payload_tenant_id: uuid.UUID | None) -> uuid.UUID:
+    if claims.get("token_kind") == "service":
+        if payload_tenant_id is None:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "tenant_id is required for service-token writes")
+        return payload_tenant_id
+    return uuid.UUID(claims["tenant_id"])
 
 
 # ---------------------------------------------------------------------------
@@ -110,12 +118,12 @@ def list_encounters(
 def create_condition(
     payload: ConditionCreate,
     db: Session = Depends(get_db),
-    claims: dict = Depends(require_role(*_STAFF_ROLES)),
+    claims: dict = Depends(get_staff_or_pipeline_claims),
 ):
-    tenant_id = uuid.UUID(claims["tenant_id"])
+    tenant_id = _resolve_writer_tenant(claims, payload.tenant_id)
     set_request_tenant(db, str(tenant_id))
 
-    data = payload.model_dump()
+    data = payload.model_dump(exclude={"tenant_id"})
     # verified_by is never client-supplied: a clinician-verified fact is only ever
     # produced by POST /conditions/{id}/verify, which stamps the acting clinician's
     # own id — never trust the caller to assert someone else verified this.
@@ -172,11 +180,13 @@ def verify_condition(
 def create_medication(
     payload: MedicationCreate,
     db: Session = Depends(get_db),
-    claims: dict = Depends(require_role(*_STAFF_ROLES)),
+    claims: dict = Depends(get_staff_or_pipeline_claims),
 ):
-    tenant_id = uuid.UUID(claims["tenant_id"])
+    tenant_id = _resolve_writer_tenant(claims, payload.tenant_id)
     set_request_tenant(db, str(tenant_id))
-    med = MedicationStatement(id=uuid.uuid4(), tenant_id=tenant_id, hospital_id=tenant_id, verified_by=None, **payload.model_dump())
+    med = MedicationStatement(
+        id=uuid.uuid4(), tenant_id=tenant_id, hospital_id=tenant_id, verified_by=None, **payload.model_dump(exclude={"tenant_id"})
+    )
     db.add(med)
     db.commit()
     db.refresh(med)
@@ -227,11 +237,13 @@ def verify_medication(
 def create_observation(
     payload: ObservationCreate,
     db: Session = Depends(get_db),
-    claims: dict = Depends(require_role(*_STAFF_ROLES)),
+    claims: dict = Depends(get_staff_or_pipeline_claims),
 ):
-    tenant_id = uuid.UUID(claims["tenant_id"])
+    tenant_id = _resolve_writer_tenant(claims, payload.tenant_id)
     set_request_tenant(db, str(tenant_id))
-    obs = Observation(id=uuid.uuid4(), tenant_id=tenant_id, hospital_id=tenant_id, verified_by=None, **payload.model_dump())
+    obs = Observation(
+        id=uuid.uuid4(), tenant_id=tenant_id, hospital_id=tenant_id, verified_by=None, **payload.model_dump(exclude={"tenant_id"})
+    )
     db.add(obs)
     db.commit()
     db.refresh(obs)
