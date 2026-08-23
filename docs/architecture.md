@@ -14,7 +14,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | consent-service | A | scaffolded |
 | audit-service | A | scaffolded |
 | clinical-record-service | B | scaffolded |
-| document-service | B | not started |
+| document-service | B | scaffolded |
 | ai-orchestration-service | C | not started |
 | retrieval-service | C | not started |
 | billing-service | D | not started |
