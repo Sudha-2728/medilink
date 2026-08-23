@@ -18,7 +18,7 @@ See the master build prompt for full details. This doc is updated as services ar
 | ai-orchestration-service | C | scaffolded |
 | retrieval-service | C | scaffolded |
 | billing-service | D | scaffolded |
-| notification-service | D | not started |
+| notification-service | D | scaffolded |
 | api-gateway | D | not started |
 | web-app | E | not started |
 

@@ -138,6 +138,17 @@ services:
     volumes:
       - billing-db-data:/var/lib/postgresql/data
 
+  notification-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notification_service
+    ports:
+      - "5442:5432"
+    volumes:
+      - notification-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -264,6 +275,16 @@ services:
     ports:
       - "8009:8000"
 
+  notification-service:
+    build: ./services/notification-service
+    env_file: ./services/notification-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@notification-db:5432/notification_service
+    depends_on:
+      - notification-db
+    ports:
+      - "8010:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
@@ -274,4 +295,5 @@ volumes:
   ai-orchestration-db-data:
   retrieval-db-data:
   billing-db-data:
+  notification-db-data:
   minio-data:
