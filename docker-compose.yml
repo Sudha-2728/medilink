@@ -61,6 +61,17 @@ services:
     volumes:
       - tenant-db-data:/var/lib/postgresql/data
 
+  consent-db:
+    image: ankane/pgvector:latest
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: consent_service
+    ports:
+      - "5435:5432"
+    volumes:
+      - consent-db-data:/var/lib/postgresql/data
+
   # --- Phase A services ---
   identity-service:
     build: ./services/identity-service
@@ -85,7 +96,20 @@ services:
     ports:
       - "8002:8000"
 
+  consent-service:
+    build: ./services/consent-service
+    env_file: ./services/consent-service/.env.example
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@consent-db:5432/consent_service
+      TENANT_SERVICE_URL: http://tenant-service:8000
+    depends_on:
+      - consent-db
+      - tenant-service
+    ports:
+      - "8003:8000"
+
 volumes:
   identity-db-data:
   tenant-db-data:
+  consent-db-data:
   minio-data:
