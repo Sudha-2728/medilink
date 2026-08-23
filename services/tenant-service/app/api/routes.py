@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import DEFAULT_CONFIGS, TenantConfigOut, TenantConfigUpsert, TenantCreate, TenantOut
 from app.core.db import get_db, set_request_tenant
-from app.core.security import get_current_claims, require_role
+from app.core.security import get_staff_or_billing_claims
 from app.models.tenant import Tenant, TenantConfig
 
 router = APIRouter()
@@ -73,10 +73,11 @@ def upsert_tenant_config(
     tenant_id: uuid.UUID,
     payload: TenantConfigUpsert,
     db: Session = Depends(get_db),
-    claims: dict = Depends(require_role("hospital_admin", "platform_admin")),
+    claims: dict = Depends(get_staff_or_billing_claims),
 ):
-    """Admin-only. Callers should also emit a cache-invalidation event on the bus so
-    services holding a cached copy refresh before the TTL expires."""
+    """Admin (or billing-service specifically, pushing a plan-driven rate-limit
+    change) only. Callers should also emit a cache-invalidation event on the bus
+    so services holding a cached copy refresh before the TTL expires."""
     set_request_tenant(db, str(tenant_id))
     stmt = (
         pg_insert(TenantConfig)
