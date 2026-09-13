@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+medilink.db
+uploads/
+.venv/
+venv/

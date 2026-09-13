@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* This app is light-theme only - no dark mode. Force it explicitly so the
+   browser/OS dark mode never paints a dark background behind any section. */
+html {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  background-color: #ffffff;
+  min-height: 100%;
+}
